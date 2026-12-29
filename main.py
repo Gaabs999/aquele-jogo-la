@@ -13,7 +13,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 import pygame as pg
-print("Pygame exportado.")
+print("Pygame exportado")
 
 
 
@@ -63,7 +63,7 @@ pg.init() # inicia pygame (pg)
 
 screen = pg.display.set_mode((400, 300)) # escolhe o tamanho da janela
 
-print("Código Inicial Iniciado.")
+
 
 
 
