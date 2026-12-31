@@ -5,10 +5,11 @@ import tkinter as tk
 import os
 import ctypes
 import time
-
+import json
 
 BASE_DIR = Path(__file__).resolve().parent
 
+save = Path(BASE_DIR / "assets" / "saves" / "score.json")
 
 # nao me julga, esse é o meu jeito q eu faço, nao vai brigar comigo
 # seu filho da puta, eu sei q ta feio, mas eu sou feio tbm então
@@ -53,7 +54,20 @@ def tremer_janela(intensidade=10):
 
     tremer()
 
+# aumentar 1 no score, salvar no save.json e fechar a janela
+def salvarScore():
+    if save.exists():
+        with open(save, "r") as f:
+            data = json.load(f)
+    else:
+        data = {"score": 0}
 
+    data["score"] += 1
+
+    with open(save, "w") as f:
+        json.dump(data, f)
+
+    window.destroy()
 
 
 window = tk.Tk() # criar janela
@@ -84,7 +98,7 @@ texto.pack()
 btnSim = tk.Button(window, text="Sim", font=("Arial", 30), command=lambda: [caos()])
 btnSim.place(relx=0.7, rely=0.7, anchor="center")
 
-btnNao = tk.Button(window, text="Não", font=("Arial", 10), command=lambda: window.destroy())
+btnNao = tk.Button(window, text="Não", font=("Arial", 10), command=lambda: [salvarScore()])
 btnNao.place(relx=0.3, rely=0.7, anchor="center")
 
 # caso de alguma merda:
