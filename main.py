@@ -1,82 +1,57 @@
-import ctypes
-from ctypes import wintypes
-
-import time
-import random
-
-# from ctypes import wintypes
-
-# ctypes.windll.user32.MessageBoxW(0, "Teste", "Aviso:", 0)
-
+import tkinter as tk
 from pathlib import Path
+import subprocess
+import sys
+
+processos = []
+running = False
 
 BASE_DIR = Path(__file__).resolve().parent
 
-import pygame as pg
-print("Pygame exportado")
+def Minigame1():
+    global running
+    
+    processos.append(subprocess.Popen([sys.executable, BASE_DIR / "popup.py"]))
+    processos.append(subprocess.Popen([sys.executable, BASE_DIR / "kitty.py"]))
+    
 
 
+    if running == True:
+        window.after(3000, loop)
+
+def loop():
+    global running
+
+    if running == True:
+        processos.append(subprocess.Popen([sys.executable, BASE_DIR / "popup.py"]))
+        window.after(2000, loop)
+
+def KillProcess():
+
+    for processo in processos:
+        if processo.poll() is None:
+            processo.terminate()
+
+    processos.clear()
 
 
-def tremer_janela(intensidade=10, duracao=0.5):
-    user32 = ctypes.windll.user32
+window = tk.Tk()
+window.geometry("400x300")
+window.title("Debug")
 
-    hwnd = user32.GetActiveWindow()
+btnGame1 = tk.Button(window, text="Ativar Minigame 1", command=lambda: [exec("global running\nrunning = True"), Minigame1()])
+btnGame1.pack()
 
-    rect = ctypes.wintypes.RECT()
-    user32.GetWindowRect(hwnd, ctypes.byref(rect))
-
-    x = rect.left
-    y = rect.top
-
-    inicio = time.time()
-
-    while time.time() - inicio < duracao:
-        dx = random.randint(-intensidade, intensidade)
-        dy = random.randint(-intensidade, intensidade)
-
-        user32.SetWindowPos(
-            hwnd, 0,
-            x + dx, y + dy,
-            0, 0,
-            0x0001 | 0x0004
-        )
-
-        time.sleep(0.02)
-
-    user32.SetWindowPos(
-        hwnd, 0,
-        x, y,
-        0, 0,
-        0x0001 | 0x0004)
+btnGame1Disable = tk.Button(window, text="Desativar Minigame 1", command=lambda: [exec("global running\nrunning = False"), KillProcess()])
+btnGame1Disable.pack()
 
 
-
-
-
-
-
-
-pg.init() # inicia pygame (pg)
-
-
-
-screen = pg.display.set_mode((400, 300)) # escolhe o tamanho da janela
+# caso de alguma merda:
+window.bind("<Key>", lambda event: window.destroy())
 
 
 
 
 
-running = True
-while running: # enquanto estiver rodando:
-    for event in pg.event.get():
-        if event.type == pg.QUIT:
-            running = False
-        if event.type == pg.KEYUP:
-            if event.key == pg.K_e:
-                running = False
 
-            if event.key == pg.K_q:
-                tremer_janela(60, 0.5)
-        
-    pg.display.flip()
+window.mainloop()

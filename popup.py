@@ -1,12 +1,14 @@
-# no começo eu ia usar pyside6, mas pqp bglh dificil da porra
-# tkinter eh 1000x melhor
 import random
 from pathlib import Path
 from PIL import Image, ImageTk
 import tkinter as tk
-import sys
-import subprocess
 import os
+import ctypes
+import time
+
+
+BASE_DIR = Path(__file__).resolve().parent
+
 
 # nao me julga, esse é o meu jeito q eu faço, nao vai brigar comigo
 # seu filho da puta, eu sei q ta feio, mas eu sou feio tbm então
@@ -26,30 +28,32 @@ if frase == 3:
 if frase == 4:
     frase = "Você foi selecionado para ganhar um iPhone 15 Pro Max! Clique aqui para resgatar!!!!"
 
-# velocidade
 
-#velX = random.uniform(5, 8)
-#velY = random.uniform(5, 8)
-
-x = 200
-y = 200
-
-velX = random.randint(5, 5)
-velY = random.randint(5, 5)
-
-
-
-BASE_DIR = Path(__file__).resolve().parent
+x = random.randint(200, 1200)
+y = random.randint(200, 500)
 
 
 # funções
-
 def caos():
     org = os.path.join(BASE_DIR, "assets", "videos", "rickroll.mp4")
     os.startfile(org)  
-    subprocess.Popen([sys.executable, BASE_DIR / "popup.py"]) 
 
-# nao esquece seu fdp: se o caba apertar em "sim", ele vai abrir um arquivo mp4 (rickroll) e criar outro processo popup.py
+
+def tremer_janela(intensidade=10):
+    x = window.winfo_x()
+    y = window.winfo_y()
+
+    def tremer():
+        dx = random.randint(-intensidade, intensidade)
+        dy = random.randint(-intensidade, intensidade)
+
+        window.geometry(f"+{x + dx}+{y + dy}")
+
+        window.after(20, tremer)
+
+    tremer()
+
+
 
 
 window = tk.Tk() # criar janela
@@ -57,10 +61,11 @@ window = tk.Tk() # criar janela
 # configurar janela
 window.title("Popup")
 window.geometry('300x250')
-window.update_idletasks()
 
 # altera posição da janela pra 200x200
-window.geometry("+200+200")
+window.geometry(f"+{x}+{y}")
+
+window.update_idletasks()
 
 # conteudo da janela ######################################################
 
@@ -79,51 +84,16 @@ texto.pack()
 btnSim = tk.Button(window, text="Sim", font=("Arial", 30), command=lambda: [caos()])
 btnSim.place(relx=0.7, rely=0.7, anchor="center")
 
-btnNao = tk.Button(window, text="Não", font=("Arial", 20), command=lambda: window.destroy())
-btnNao.place(relx=0.4, rely=0.7, anchor="center")
+btnNao = tk.Button(window, text="Não", font=("Arial", 10), command=lambda: window.destroy())
+btnNao.place(relx=0.3, rely=0.7, anchor="center")
 
 # caso de alguma merda:
 window.bind("<Key>", lambda event: window.destroy())
 
 # debug
 
-print(frase)
+# btnTremer = tk.Button(window, text="Tremer", font=("Arial", 10), command=lambda: tremer_janela(15, 1))
+# btnTremer.place(relx=0.5, rely=0.8, anchor="center")
 
-# loop da janela
-def every_frame():
-    # mover a janela
-
-    global velX, velY, x, y
-
-    x += velX
-    y += velY
-
-
-    window.geometry(f"+{int(x)}+{int(y)}")
-
-
-
-
-
-    if x <= 0:
-        x = 0
-        velX = abs(velX)
-
-    elif x >= window.winfo_screenwidth() - window.winfo_width():
-        x = window.winfo_screenwidth() - window.winfo_width()
-        velX = -abs(velX)
-
-
-    if y <= 0:
-        y = 0
-        velY = abs(velY)
-
-    elif y >= window.winfo_screenheight() - window.winfo_height():
-        y = window.winfo_screenheight() - window.winfo_height()
-        velY = -abs(velY)
-
-    window.after(10, every_frame)
-
-
-every_frame()
+tremer_janela(5)
 window.mainloop()
